@@ -236,7 +236,7 @@ const About = () => {
       </section>
 
       {/* Our Team Sections */}
-      <section className="py-20 bg-gray-50">
+      {/* <section className="py-20 bg-gray-50">
         <div className="container mx-auto px-6">
           <div className="flex items-center justify-center gap-4 mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-center text-green-900">
@@ -284,13 +284,13 @@ const About = () => {
                         {member.position}
                       </p>
 
-                      {/* {member.education_qualifications && (
+                      {member.education_qualifications && (
                         <div className="text-sm text-gray-600 mb-4">
                           {formatQualifications(
                             member.education_qualifications,
                           )}
                         </div>
-                      )} */}
+                      )}
                     </div>
                   </div>
                 );
@@ -298,7 +298,7 @@ const About = () => {
             </div>
           )}
         </div>
-      </section>
+      </section> */}
 
       {/* Achievements */}
       <section className="py-20 bg-white">
