@@ -12,7 +12,7 @@ import {
   faIdCard,
   faPhone,
   faEnvelope,
-  faGlobe
+  faGlobe,
 } from "@fortawesome/free-solid-svg-icons";
 
 // Adjust path if needed
@@ -20,14 +20,16 @@ import companyLogo from "../../assets/images/sndlogo.png";
 
 const VisitingCardGenerator = () => {
   const [form, setForm] = useState({
-    fullName: "Kasun Perera",
-    designation: "Senior Software Engineer",
-    employeeId: "SDEMP-10042",
+    fullName: "S & D SOLUTIONS (PVT) LTD",
+    designation: "Building Reliable Solutions for Tomorrow",
+    employeeId: "SDEMP-11870",
     phone: company.phone || "+94 71 597 4895",
     email: company.email || "info@sanddsolutions.lk",
     website: company.website || "www.sanddsolutions.lk",
-    address: company.address || "Colombo, Western Province, Sri Lanka",
-    qrData: "https://sanddsolutions.lk/employee/1",
+    address:
+      company.address ||
+      "No.4/8, Horagahalandawatta, Batagolla, Yakkala 11870, Sri Lanka",
+    qrData: "https://sanddsolutions.lk",
   });
 
   const [logoPreview, setLogoPreview] = useState(companyLogo);
@@ -43,7 +45,7 @@ const VisitingCardGenerator = () => {
       return;
     }
     const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
-      form.qrData
+      form.qrData,
     )}&color=0d3c61&bgcolor=ffffff&margin=8`;
     setQrPreview(qrUrl);
   }, [form.qrData]);
@@ -70,7 +72,9 @@ const VisitingCardGenerator = () => {
       phone: company.phone || "+94 71 597 4895",
       email: company.email || "info@sanddsolutions.lk",
       website: company.website || "www.sanddsolutions.lk",
-      address: company.address || "No.4/8, Horagahalandawatta, Batagolla, Yakkala 11870, Sri Lanka",
+      address:
+        company.address ||
+        "No.4/8, Horagahalandawatta, Batagolla, Yakkala 11870, Sri Lanka",
       qrData: "https://sanddsolutions.lk",
     });
     setLogoPreview(companyLogo);
@@ -117,7 +121,9 @@ const VisitingCardGenerator = () => {
       });
 
       const link = document.createElement("a");
-      const safeName = (form.fullName || "Employee").trim().replace(/\s+/g, "_");
+      const safeName = (form.fullName || "Employee")
+        .trim()
+        .replace(/\s+/g, "_");
       link.download = `SD_Solutions_Card_${safeName}_${form.employeeId}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
@@ -159,7 +165,9 @@ const VisitingCardGenerator = () => {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Full Name
+              </label>
               <input
                 type="text"
                 name="fullName"
@@ -171,7 +179,9 @@ const VisitingCardGenerator = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Designation</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Designation
+                </label>
                 <input
                   type="text"
                   name="designation"
@@ -181,7 +191,9 @@ const VisitingCardGenerator = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Employee ID</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Employee ID
+                </label>
                 <input
                   type="text"
                   name="employeeId"
@@ -225,14 +237,38 @@ const VisitingCardGenerator = () => {
                 Company Contact Details
               </summary>
               <div className="space-y-3 mt-3">
-                <input type="text" name="phone" value={form.phone} onChange={handleChange}
-                  placeholder="Phone" className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm" />
-                <input type="text" name="email" value={form.email} onChange={handleChange}
-                  placeholder="Email" className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm" />
-                <input type="text" name="website" value={form.website} onChange={handleChange}
-                  placeholder="Website" className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm" />
-                <input type="text" name="address" value={form.address} onChange={handleChange}
-                  placeholder="Address" className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm" />
+                <input
+                  type="text"
+                  name="phone"
+                  value={form.phone}
+                  onChange={handleChange}
+                  placeholder="Phone"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm"
+                />
+                <input
+                  type="text"
+                  name="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  placeholder="Email"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm"
+                />
+                <input
+                  type="text"
+                  name="website"
+                  value={form.website}
+                  onChange={handleChange}
+                  placeholder="Website"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm"
+                />
+                <input
+                  type="text"
+                  name="address"
+                  value={form.address}
+                  onChange={handleChange}
+                  placeholder="Address"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm"
+                />
               </div>
             </details>
 
@@ -274,7 +310,9 @@ const VisitingCardGenerator = () => {
                   boxSizing: "border-box",
                 }}
               >
-                <div style={{ display: "flex", height: "100%", padding: "32px" }}>
+                <div
+                  style={{ display: "flex", height: "100%", padding: "32px" }}
+                >
                   {/* Left */}
                   <div
                     style={{
@@ -290,10 +328,23 @@ const VisitingCardGenerator = () => {
                       <img
                         src={logoPreview}
                         alt="Logo"
-                        style={{ height: 48, maxWidth: 160, objectFit: "contain" }}
-                        onError={(e) => (e.currentTarget.style.display = "none")}
+                        style={{
+                          height: 48,
+                          maxWidth: 160,
+                          objectFit: "contain",
+                        }}
+                        onError={(e) =>
+                          (e.currentTarget.style.display = "none")
+                        }
                       />
-                      <p style={{ fontSize: 11, fontWeight: 600, color: "#6b7280", marginTop: 12 }}>
+                      <p
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 600,
+                          color: "#6b7280",
+                          marginTop: 12,
+                        }}
+                      >
                         ID:{" "}
                         <span style={{ color: "#0d3c61", fontWeight: 700 }}>
                           {form.employeeId || "—"}
@@ -319,10 +370,16 @@ const VisitingCardGenerator = () => {
                           src={qrPreview}
                           alt="QR"
                           crossOrigin="anonymous"
-                          style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "contain",
+                          }}
                         />
                       ) : (
-                        <span style={{ fontSize: 10, color: "#9ca3af" }}>QR...</span>
+                        <span style={{ fontSize: 10, color: "#9ca3af" }}>
+                          QR...
+                        </span>
                       )}
                     </div>
                   </div>
@@ -372,17 +429,59 @@ const VisitingCardGenerator = () => {
                       />
                     </div>
 
-                    <div style={{ fontSize: 12, color: "#4b5563", lineHeight: 1.5 }}>
-                      <div style={{ fontWeight: 700, color: "#0d3c61", fontSize: 13 }}>
+                    <div
+                      style={{
+                        fontSize: 12,
+                        color: "#4b5563",
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontWeight: 700,
+                          color: "#0d3c61",
+                          fontSize: 13,
+                        }}
+                      >
                         S & D SOLUTIONS (PVT) LTD.
                       </div>
-                      <p style={{ color: "#6b7280", fontSize: 11, margin: "4px 0" }}>
+                      <p
+                        style={{
+                          color: "#6b7280",
+                          fontSize: 11,
+                          margin: "4px 0",
+                        }}
+                      >
                         {form.address}
                       </p>
-                      <div style={{ marginTop: 6, fontFamily: "monospace", fontSize: 11 }}>
-                        <div><FontAwesomeIcon icon={faPhone} className="text-green-600" /> {" "}{form.phone}</div>
-                        <div><FontAwesomeIcon icon={faEnvelope} className="text-green-600" /> {" "}{form.email}</div>
-                        <div><FontAwesomeIcon icon={faGlobe} className="text-green-600" /> {form.website}</div>
+                      <div
+                        style={{
+                          marginTop: 6,
+                          fontFamily: "monospace",
+                          fontSize: 11,
+                        }}
+                      >
+                        <div>
+                          <FontAwesomeIcon
+                            icon={faPhone}
+                            className="text-green-600"
+                          />{" "}
+                          {form.phone}
+                        </div>
+                        <div>
+                          <FontAwesomeIcon
+                            icon={faEnvelope}
+                            className="text-green-600"
+                          />{" "}
+                          {form.email}
+                        </div>
+                        <div>
+                          <FontAwesomeIcon
+                            icon={faGlobe}
+                            className="text-green-600"
+                          />{" "}
+                          {form.website}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -399,8 +498,20 @@ const VisitingCardGenerator = () => {
                     display: "flex",
                   }}
                 >
-                  <div style={{ width: 48, height: "100%", backgroundColor: "#67d200" }} />
-                  <div style={{ flex: 1, height: "100%", backgroundColor: "#0d3c61" }} />
+                  <div
+                    style={{
+                      width: 48,
+                      height: "100%",
+                      backgroundColor: "#67d200",
+                    }}
+                  />
+                  <div
+                    style={{
+                      flex: 1,
+                      height: "100%",
+                      backgroundColor: "#0d3c61",
+                    }}
+                  />
                 </div>
 
                 <div
@@ -414,7 +525,8 @@ const VisitingCardGenerator = () => {
                     fontWeight: 600,
                   }}
                 >
-                  {company.tagline || "Building Reliable Solutions for Tomorrow."}
+                  {company.tagline ||
+                    "Building Reliable Solutions for Tomorrow."}
                 </div>
               </div>
             </div>
@@ -432,7 +544,9 @@ const VisitingCardGenerator = () => {
               }`}
             >
               <FontAwesomeIcon icon={faDownload} />
-              {isGenerating ? "Generating High-Res PNG..." : "Download Employee Visiting Card"}
+              {isGenerating
+                ? "Generating High-Res PNG..."
+                : "Download Employee Visiting Card"}
             </button>
           </div>
         </div>
