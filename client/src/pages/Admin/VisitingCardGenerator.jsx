@@ -144,15 +144,9 @@ const VisitingCardGenerator = () => {
   return (
     <div className="p-4 sm:p-6 lg:p-10 max-w-[1400px] mx-auto">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-3">
-          <FontAwesomeIcon icon={faIdCard} className="text-green-600" />
-          Employee Visiting Card Generator
-        </h1>
-        <p className="text-gray-500 mt-1 text-sm sm:text-base">
-          Create professional visiting cards with embedded QR code for your team.
-        </p>
-      </div>
+      <h1 className="text-4xl font-bold mb-10 text-gray-900">
+        Visiting Card Maker
+      </h1>
 
       {/* Layout */}
       <div className="flex flex-col xl:flex-row gap-8 items-start">
@@ -388,7 +382,7 @@ const VisitingCardGenerator = () => {
                       <div style={{ marginTop: 6, fontFamily: "monospace", fontSize: 11 }}>
                         <div><FontAwesomeIcon icon={faPhone} className="text-green-600" /> {" "}{form.phone}</div>
                         <div><FontAwesomeIcon icon={faEnvelope} className="text-green-600" /> {" "}{form.email}</div>
-                        <div><FontAwesomeIcon icon={faGlobe} className="text-green-600" /> <i className="fa-solid faGlobe w-4 text-[#67d200]" /> {" "}{form.website}</div>
+                        <div><FontAwesomeIcon icon={faGlobe} className="text-green-600" /> {form.website}</div>
                       </div>
                     </div>
                   </div>
