@@ -64,14 +64,14 @@ const VisitingCardGenerator = () => {
 
   const resetForm = () => {
     setForm({
-      fullName: "Kasun Perera",
-      designation: "Senior Software Engineer",
-      employeeId: "SDEMP-10042",
+      fullName: "S & D SOLUTIONS (PVT) LTD",
+      designation: "Building Reliable Solutions for Tomorrow",
+      employeeId: "SDEMP-11870",
       phone: company.phone || "+94 71 597 4895",
       email: company.email || "info@sanddsolutions.lk",
       website: company.website || "www.sanddsolutions.lk",
-      address: company.address || "Colombo, Western Province, Sri Lanka",
-      qrData: "https://sanddsolutions.lk/employee/1",
+      address: company.address || "No.4/8, Horagahalandawatta, Batagolla, Yakkala 11870, Sri Lanka",
+      qrData: "https://sanddsolutions.lk",
     });
     setLogoPreview(companyLogo);
   };
