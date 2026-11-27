@@ -4,7 +4,7 @@ export const company = {
   name: "S and D Solutions (Pvt) Ltd.",
   phone: "+94 71 597 4895",
   email: "info@sanddsolutions.lk",
-  address: "No.4/8, Horagahalandawatta, Batagolla, Yakkala",
+  address: "No.4/8, Horagahalandawatta, Batagolla, Yakkala 11870, Sri Lanka",
   location: {
     lat: 7.08048,
     lng: 80.04544
