@@ -11,8 +11,10 @@ export const company = {
   },
   office: "Trace Expert City, Maradana, Colombo 10",
   logo: [companylogo],
+  tagline: "Building Reliable Solutions for Tomorrow.",
   vision: "To lead the nation in delivering the most reliable and affordable renewable energy and engineering solutions.",
   mission:"To inspire a clean-energy future by empowering people and industries to embrace renewable power and innovative engineering—delivering reliable, affordable, and lasting solutions that create value, efficiency, and progress for generations to come.",
+  website: "www.sanddsolutions.lk",
   social: {
     facebook: "https://www.facebook.com/sanddsolutions",
     instagram: "https://www.instagram.com/sanddsolutions",

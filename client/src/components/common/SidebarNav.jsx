@@ -38,7 +38,9 @@ const SidebarNav = ({ role }) => {
   if (role === 'admin') {
     links.splice(1, 0, { path: '/admin/users', label: 'Users', icon: faUsers });
     links.splice(2, 0, { path: '/admin/employees', label: 'Employees', icon: faPeopleGroup });
+    links.splice(3,0,{ path: '/admin/visiting-card', label: 'Visiting Card', icon: faIdCard });
   }
+  
 
   const handleLogout = async () => {
     const confirmed = await Swal.fire({

@@ -61,6 +61,7 @@ const CapacitiesManagement = lazy(() => import("./pages/Admin/CapacitiesManageme
 const BatteryManagement = lazy(() => import("./pages/Admin/BatteryManagement"));
 const InquiriesManagement = lazy(() => import("./pages/Admin/InquiriesManagement"));
 const PaymentsManagement = lazy(() => import("./pages/Admin/PaymentsManagement"));
+const VisitingCardGenerator = lazy(() => import("./pages/Admin/VisitingCardGenerator"));
 
 // In your App.jsx or wherever AdminLayout is defined
 // In App.jsx – replace your AdminLayout with this
@@ -167,6 +168,7 @@ const router = createBrowserRouter([
           { path: "/admin/capacities", element: <CapacitiesManagement /> },
           { path: '/admin/batteries', element: <BatteryManagement /> },
           { path: '/admin/payments', element: <PaymentsManagement /> },
+          { path: "/admin/visiting-card", element: <VisitingCardGenerator /> },
           { path: "/admin/*", element: <Navigate to="/admin/dashboard" replace /> },
         ],
       },
