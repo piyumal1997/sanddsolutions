@@ -386,9 +386,9 @@ const VisitingCardGenerator = () => {
                         {form.address}
                       </p>
                       <div style={{ marginTop: 6, fontFamily: "monospace", fontSize: 11 }}>
-                        <div><i className="fa-solid faPhone w-4 text-[#67d200]" /> {" "}{form.phone}</div>
-                        <div><i className="fa-solid faEnvelope w-4 text-[#67d200]" /> {" "}{form.email}</div>
-                        <div><i className="fa-solid faGlobe w-4 text-[#67d200]" /> {" "}{form.website}</div>
+                        <div><FontAwesomeIcon icon={faPhone} className="text-green-600" /> {" "}{form.phone}</div>
+                        <div><FontAwesomeIcon icon={faEnvelope} className="text-green-600" /> {" "}{form.email}</div>
+                        <div><FontAwesomeIcon icon={faGlobe} className="text-green-600" /> <i className="fa-solid faGlobe w-4 text-[#67d200]" /> {" "}{form.website}</div>
                       </div>
                     </div>
                   </div>
