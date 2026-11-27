@@ -12,19 +12,19 @@ import {
   faIdCard,
 } from "@fortawesome/free-solid-svg-icons";
 
-// Adjust this path to match your actual logo location
+// Adjust path if needed
 import companyLogo from "../../assets/images/sndlogo.png";
 
 const VisitingCardGenerator = () => {
   const [form, setForm] = useState({
-    fullName: "S & D SOULTIONS (PVT) LTD.",
-    designation: "Building Reliable Solutions for Tomorrow",
-    employeeId: "SDEMP-11870",
+    fullName: "Kasun Perera",
+    designation: "Senior Software Engineer",
+    employeeId: "SDEMP-10042",
     phone: company.phone || "+94 71 597 4895",
     email: company.email || "info@sanddsolutions.lk",
     website: company.website || "www.sanddsolutions.lk",
-    address: company.address || "No.4/8, Horagahalandawatta, Batagolla, Yakkala 11870, Sri Lanka",
-    qrData: "https://sanddsolutions.lk",
+    address: company.address || "Colombo, Western Province, Sri Lanka",
+    qrData: "https://sanddsolutions.lk/employee/1",
   });
 
   const [logoPreview, setLogoPreview] = useState(companyLogo);
@@ -33,14 +33,14 @@ const VisitingCardGenerator = () => {
 
   const cardRef = useRef(null);
 
-  // Generate QR code
+  // Generate QR
   useEffect(() => {
     if (!form.qrData) {
       setQrPreview(null);
       return;
     }
     const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
-      form.qrData,
+      form.qrData
     )}&color=0d3c61&bgcolor=ffffff&margin=8`;
     setQrPreview(qrUrl);
   }, [form.qrData]);
@@ -73,10 +73,12 @@ const VisitingCardGenerator = () => {
     setLogoPreview(companyLogo);
   };
 
+  // ---------- FIXED DOWNLOAD (handles oklch) ----------
   const downloadCard = async () => {
     if (!cardRef.current) return;
 
     setIsGenerating(true);
+
     try {
       const html2canvas = (await import("html2canvas")).default;
 
@@ -86,12 +88,33 @@ const VisitingCardGenerator = () => {
         allowTaint: true,
         backgroundColor: "#ffffff",
         logging: false,
+        // Critical fix for oklch / modern CSS colors
+        onclone: (clonedDoc) => {
+          const style = clonedDoc.createElement("style");
+          style.innerHTML = `
+            * {
+              color: inherit !important;
+              background-color: transparent !important;
+              border-color: inherit !important;
+            }
+            /* Force safe colors on the card and its children */
+            [data-card="true"], [data-card="true"] * {
+              color-scheme: light !important;
+            }
+          `;
+          clonedDoc.head.appendChild(style);
+
+          // Convert any remaining oklch/rgb to safe values by forcing inline styles
+          const card = clonedDoc.querySelector('[data-card="true"]');
+          if (card) {
+            card.style.backgroundColor = "#ffffff";
+            card.style.color = "#0d3c61";
+          }
+        },
       });
 
       const link = document.createElement("a");
-      const safeName = (form.fullName || "Employee")
-        .trim()
-        .replace(/\s+/g, "_");
+      const safeName = (form.fullName || "Employee").trim().replace(/\s+/g, "_");
       link.download = `SD_Solutions_Card_${safeName}_${form.employeeId}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
@@ -105,11 +128,11 @@ const VisitingCardGenerator = () => {
       });
     } catch (err) {
       console.error(err);
-      Swal.fire(
-        "Error",
-        "Failed to generate image. Please try again.",
-        "error",
-      );
+      Swal.fire({
+        icon: "error",
+        title: "Download Failed",
+        text: err.message || "Could not generate the image. Please try again.",
+      });
     } finally {
       setIsGenerating(false);
     }
@@ -117,14 +140,20 @@ const VisitingCardGenerator = () => {
 
   return (
     <div className="p-4 sm:p-6 lg:p-10 max-w-[1400px] mx-auto">
-      {/* Page Header */}
-      <h1 className="text-4xl font-bold mb-10 text-gray-900">
-        Visiting Card Generator
-      </h1>
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-3">
+          <FontAwesomeIcon icon={faIdCard} className="text-green-600" />
+          Employee Visiting Card Generator
+        </h1>
+        <p className="text-gray-500 mt-1 text-sm sm:text-base">
+          Create professional visiting cards with embedded QR code for your team.
+        </p>
+      </div>
 
-      {/* Main Layout – prevents overlay */}
+      {/* Layout */}
       <div className="flex flex-col xl:flex-row gap-8 items-start">
-        {/* ========== LEFT: FORM ========== */}
+        {/* ===== FORM ===== */}
         <div className="w-full xl:w-[420px] xl:flex-shrink-0 bg-white rounded-2xl shadow-lg border border-gray-100 p-5 sm:p-6">
           <h2 className="text-lg font-bold text-gray-800 mb-5 flex items-center gap-2 border-b border-gray-100 pb-3">
             <FontAwesomeIcon icon={faUserPen} className="text-green-600" />
@@ -133,46 +162,39 @@ const VisitingCardGenerator = () => {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Full Name
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
               <input
                 type="text"
                 name="fullName"
                 value={form.fullName}
                 onChange={handleChange}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 outline-none"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Designation
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Designation</label>
                 <input
                   type="text"
                   name="designation"
                   value={form.designation}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 outline-none transition"
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 outline-none"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Employee ID
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Employee ID</label>
                 <input
                   type="text"
                   name="employeeId"
                   value={form.employeeId}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 outline-none transition"
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 outline-none"
                 />
               </div>
             </div>
 
-            {/* QR Content */}
             <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
               <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
                 <FontAwesomeIcon icon={faQrcode} className="text-green-600" />
@@ -184,14 +206,10 @@ const VisitingCardGenerator = () => {
                 value={form.qrData}
                 onChange={handleChange}
                 placeholder="https://sanddsolutions.lk/employee/123"
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 outline-none text-sm transition"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 outline-none text-sm"
               />
-              <p className="text-xs text-gray-500 mt-1.5">
-                Usually the employee profile page URL.
-              </p>
             </div>
 
-            {/* Logo Upload */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
                 <FontAwesomeIcon icon={faImage} className="text-green-600" />
@@ -201,55 +219,30 @@ const VisitingCardGenerator = () => {
                 type="file"
                 accept="image/*"
                 onChange={handleLogoUpload}
-                className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-green-600 file:text-white file:font-medium hover:file:bg-green-700 cursor-pointer"
+                className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-green-600 file:text-white file:font-medium hover:file:bg-green-700"
               />
             </div>
 
-            {/* Company Contact */}
             <details className="border-t border-gray-100 pt-4">
-              <summary className="font-semibold text-gray-800 cursor-pointer select-none">
+              <summary className="font-semibold text-gray-800 cursor-pointer">
                 Company Contact Details
               </summary>
               <div className="space-y-3 mt-3">
-                <input
-                  type="text"
-                  name="phone"
-                  value={form.phone}
-                  onChange={handleChange}
-                  placeholder="Phone"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500"
-                />
-                <input
-                  type="text"
-                  name="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="Email"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500"
-                />
-                <input
-                  type="text"
-                  name="website"
-                  value={form.website}
-                  onChange={handleChange}
-                  placeholder="Website"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500"
-                />
-                <input
-                  type="text"
-                  name="address"
-                  value={form.address}
-                  onChange={handleChange}
-                  placeholder="Address"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500"
-                />
+                <input type="text" name="phone" value={form.phone} onChange={handleChange}
+                  placeholder="Phone" className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm" />
+                <input type="text" name="email" value={form.email} onChange={handleChange}
+                  placeholder="Email" className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm" />
+                <input type="text" name="website" value={form.website} onChange={handleChange}
+                  placeholder="Website" className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm" />
+                <input type="text" name="address" value={form.address} onChange={handleChange}
+                  placeholder="Address" className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm" />
               </div>
             </details>
 
             <button
               type="button"
               onClick={resetForm}
-              className="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-medium text-sm transition flex items-center justify-center gap-2"
+              className="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-medium text-sm flex items-center justify-center gap-2"
             >
               <FontAwesomeIcon icon={faRotateRight} />
               Reset to Default
@@ -257,113 +250,179 @@ const VisitingCardGenerator = () => {
           </div>
         </div>
 
-        {/* ========== RIGHT: PREVIEW ========== */}
+        {/* ===== PREVIEW ===== */}
         <div className="w-full xl:flex-1 min-w-0">
           <div className="flex justify-between items-center mb-4">
             <span className="text-sm font-bold text-gray-500 uppercase tracking-wider">
               Live Preview
             </span>
-            <span className="text-xs text-gray-400">
-              700 × 400 px · Print Ready
-            </span>
+            <span className="text-xs text-gray-400">700 × 400 px</span>
           </div>
 
-          {/* Scrollable wrapper – this prevents overlay */}
           <div className="w-full overflow-x-auto pb-4">
             <div className="inline-block min-w-[700px]">
-              {/* The Card */}
+              {/* CARD – uses only safe hex colors */}
               <div
                 ref={cardRef}
-                className="bg-white rounded-xl shadow-2xl border border-gray-200 relative overflow-hidden select-none"
-                style={{ width: 700, height: 400 }}
+                data-card="true"
+                style={{
+                  width: 700,
+                  height: 400,
+                  backgroundColor: "#ffffff",
+                  color: "#0d3c61",
+                  position: "relative",
+                  overflow: "hidden",
+                  borderRadius: "12px",
+                  border: "1px solid #e5e7eb",
+                  boxSizing: "border-box",
+                }}
               >
-                <div className="flex h-full p-8">
-                  {/* Left Column */}
-                  <div className="w-[35%] flex flex-col justify-between pr-5 border-r border-gray-100">
+                <div style={{ display: "flex", height: "100%", padding: "32px" }}>
+                  {/* Left */}
+                  <div
+                    style={{
+                      width: "35%",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      paddingRight: "20px",
+                      borderRight: "1px solid #f3f4f6",
+                    }}
+                  >
                     <div>
                       <img
                         src={logoPreview}
-                        alt="Company Logo"
-                        className="h-12 max-w-[160px] object-contain"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
+                        alt="Logo"
+                        style={{ height: 48, maxWidth: 160, objectFit: "contain" }}
+                        onError={(e) => (e.currentTarget.style.display = "none")}
                       />
-                      <p className="text-[11px] font-semibold text-gray-500 mt-3 tracking-wide">
+                      <p style={{ fontSize: 11, fontWeight: 600, color: "#6b7280", marginTop: 12 }}>
                         ID:{" "}
-                        <span className="text-[#0d3c61] font-bold">
+                        <span style={{ color: "#0d3c61", fontWeight: 700 }}>
                           {form.employeeId || "—"}
                         </span>
                       </p>
                     </div>
 
-                    <div className="bg-white p-1.5 border border-gray-200 rounded-lg shadow-sm w-[114px] h-[114px] flex items-center justify-center">
+                    <div
+                      style={{
+                        width: 114,
+                        height: 114,
+                        border: "1px solid #e5e7eb",
+                        borderRadius: 8,
+                        padding: 6,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        background: "#fff",
+                      }}
+                    >
                       {qrPreview ? (
                         <img
                           src={qrPreview}
-                          alt="QR Code"
-                          className="w-full h-full object-contain"
+                          alt="QR"
                           crossOrigin="anonymous"
+                          style={{ width: "100%", height: "100%", objectFit: "contain" }}
                         />
                       ) : (
-                        <span className="text-[10px] text-gray-400 text-center px-1">
-                          QR Loading...
-                        </span>
+                        <span style={{ fontSize: 10, color: "#9ca3af" }}>QR...</span>
                       )}
                     </div>
                   </div>
 
-                  {/* Right Column */}
-                  <div className="w-[65%] pl-8 flex flex-col justify-between py-1">
+                  {/* Right */}
+                  <div
+                    style={{
+                      width: "65%",
+                      paddingLeft: 32,
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                    }}
+                  >
                     <div>
-                      <h2 className="text-3xl font-extrabold text-[#0d3c61] tracking-tight leading-none">
+                      <h2
+                        style={{
+                          fontSize: 30,
+                          fontWeight: 800,
+                          color: "#0d3c61",
+                          margin: 0,
+                          lineHeight: 1.1,
+                        }}
+                      >
                         {form.fullName || "Employee Name"}
                       </h2>
-                      <p className="text-base font-semibold text-[#67d200] mt-1.5 tracking-wide uppercase">
+                      <p
+                        style={{
+                          fontSize: 15,
+                          fontWeight: 600,
+                          color: "#67d200",
+                          marginTop: 6,
+                          textTransform: "uppercase",
+                          letterSpacing: "0.05em",
+                        }}
+                      >
                         {form.designation || "Designation"}
                       </p>
-                      <div className="w-12 h-1 bg-[#0d3c61] mt-3 rounded-full" />
+                      <div
+                        style={{
+                          width: 48,
+                          height: 4,
+                          backgroundColor: "#0d3c61",
+                          borderRadius: 999,
+                          marginTop: 12,
+                        }}
+                      />
                     </div>
 
-                    <div className="text-[12px] leading-relaxed text-gray-600 space-y-1">
-                      <div className="font-bold text-[#0d3c61] text-[13px]">
+                    <div style={{ fontSize: 12, color: "#4b5563", lineHeight: 1.5 }}>
+                      <div style={{ fontWeight: 700, color: "#0d3c61", fontSize: 13 }}>
                         S & D SOLUTIONS (PVT) LTD.
                       </div>
-                      <p className="text-gray-500 text-[11px] max-w-[90%]">
+                      <p style={{ color: "#6b7280", fontSize: 11, margin: "4px 0" }}>
                         {form.address}
                       </p>
-                      <div className="pt-1 space-y-0.5 text-[11px] font-mono text-gray-700">
-                        <div>
-                          <i className="fa-solid fa-phone w-4 text-[#67d200]" />{" "}
-                          {form.phone}
-                        </div>
-                        <div>
-                          <i className="fa-solid fa-envelope w-4 text-[#67d200]" />{" "}
-                          {form.email}
-                        </div>
-                        <div>
-                          <i className="fa-solid fa-globe w-4 text-[#67d200]" />{" "}
-                          {form.website}
-                        </div>
+                      <div style={{ marginTop: 6, fontFamily: "monospace", fontSize: 11 }}>
+                        <div>📞 {form.phone}</div>
+                        <div>✉️ {form.email}</div>
+                        <div>🌐 {form.website}</div>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Bottom accent bar */}
-                <div className="absolute bottom-0 right-0 w-[55%] h-3 bg-[#0d3c61] flex">
-                  <div className="w-12 h-full bg-[#67d200]" />
-                  <div className="flex-grow h-full bg-[#0d3c61]" />
+                {/* Bottom bar */}
+                <div
+                  style={{
+                    position: "absolute",
+                    bottom: 0,
+                    right: 0,
+                    width: "55%",
+                    height: 12,
+                    display: "flex",
+                  }}
+                >
+                  <div style={{ width: 48, height: "100%", backgroundColor: "#67d200" }} />
+                  <div style={{ flex: 1, height: "100%", backgroundColor: "#0d3c61" }} />
                 </div>
-                <div className="absolute bottom-4 right-6 text-[10px] italic font-semibold text-gray-300 tracking-wider pointer-events-none">
-                  {company.tagline ||
-                    "Building Reliable Solutions for Tomorrow."}
+
+                <div
+                  style={{
+                    position: "absolute",
+                    bottom: 16,
+                    right: 24,
+                    fontSize: 10,
+                    fontStyle: "italic",
+                    color: "#d1d5db",
+                    fontWeight: 600,
+                  }}
+                >
+                  {company.tagline || "Building Reliable Solutions for Tomorrow."}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Download Button */}
           <div className="mt-6 w-full max-w-[700px]">
             <button
               type="button"
@@ -376,9 +435,7 @@ const VisitingCardGenerator = () => {
               }`}
             >
               <FontAwesomeIcon icon={faDownload} />
-              {isGenerating
-                ? "Generating High-Res PNG..."
-                : "Download Employee Visiting Card"}
+              {isGenerating ? "Generating High-Res PNG..." : "Download Employee Visiting Card"}
             </button>
           </div>
         </div>
