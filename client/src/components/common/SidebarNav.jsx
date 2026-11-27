@@ -16,6 +16,7 @@ import {
   faMailBulk,
   faMoneyBills,
   faPeopleGroup,
+  faIdCard
 } from '@fortawesome/free-solid-svg-icons';
 import { logout } from '../../utils/auth';
 import Swal from 'sweetalert2';
