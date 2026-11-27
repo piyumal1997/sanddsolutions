@@ -118,12 +118,9 @@ const VisitingCardGenerator = () => {
   return (
     <div className="p-4 sm:p-6 lg:p-10 max-w-[1400px] mx-auto">
       {/* Page Header */}
-
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold mb-10 text-gray-900">
-          Visiting Card Generator
-        </h1>
-      </div>
+      <h1 className="text-4xl font-bold mb-10 text-gray-900">
+        Visiting Card Generator
+      </h1>
 
       {/* Main Layout – prevents overlay */}
       <div className="flex flex-col xl:flex-row gap-8 items-start">
