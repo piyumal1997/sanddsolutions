@@ -82,70 +82,74 @@ const VisitingCardGenerator = () => {
 
   // ---------- FIXED DOWNLOAD (handles oklch) ----------
   const downloadCard = async () => {
-    if (!cardRef.current) return;
+  if (!cardRef.current) return;
 
-    setIsGenerating(true);
+  setIsGenerating(true);
 
-    try {
-      const html2canvas = (await import("html2canvas")).default;
+  try {
+    const html2canvas = (await import("html2canvas")).default;
 
-      const canvas = await html2canvas(cardRef.current, {
-        scale: 3,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: "#ffffff",
-        logging: false,
-        // Critical fix for oklch / modern CSS colors
-        onclone: (clonedDoc) => {
-          const style = clonedDoc.createElement("style");
-          style.innerHTML = `
-            * {
-              color: inherit !important;
-              background-color: transparent !important;
-              border-color: inherit !important;
-            }
-            /* Force safe colors on the card and its children */
-            [data-card="true"], [data-card="true"] * {
-              color-scheme: light !important;
-            }
-          `;
-          clonedDoc.head.appendChild(style);
+    const canvas = await html2canvas(cardRef.current, {
+      scale: 3,
+      useCORS: true,
+      allowTaint: false,
+      backgroundColor: "#ffffff",
+      logging: false,
+      // Keep html2canvas from walking parent oklch styles
+      onclone: (clonedDoc, element) => {
+        // Force the card root to known-safe colors
+        element.style.setProperty("color", "#0d3c61", "important");
+        element.style.setProperty("background-color", "#ffffff", "important");
+        element.style.setProperty("border-color", "#e5e7eb", "important");
 
-          // Convert any remaining oklch/rgb to safe values by forcing inline styles
-          const card = clonedDoc.querySelector('[data-card="true"]');
-          if (card) {
-            card.style.backgroundColor = "#ffffff";
-            card.style.color = "#0d3c61";
+        // Force every descendant to drop oklch-based color utilities
+        element.querySelectorAll("*").forEach((node) => {
+          if (!(node instanceof HTMLElement)) return;
+
+          // Strip Tailwind color classes that resolve to oklch
+          if (node.className && typeof node.className === "string") {
+            node.className = node.className
+              .split(/\s+/)
+              .filter(
+                (c) =>
+                  !/^(text|bg|border|ring|fill|stroke|from|to|via)-/.test(c),
+              )
+              .join(" ");
           }
-        },
-      });
 
-      const link = document.createElement("a");
-      const safeName = (form.fullName || "Employee")
-        .trim()
-        .replace(/\s+/g, "_");
-      link.download = `SD_Solutions_Card_${safeName}_${form.employeeId}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+          // Ensure FA / SVG icons keep a hex color
+          if (node.tagName === "svg" || node.closest("svg")) {
+            node.style.setProperty("color", "#67d200", "important");
+            node.style.setProperty("fill", "currentColor", "important");
+          }
+        });
+      },
+    });
 
-      Swal.fire({
-        icon: "success",
-        title: "Downloaded!",
-        text: "Visiting card saved as high-resolution PNG.",
-        timer: 1800,
-        showConfirmButton: false,
-      });
-    } catch (err) {
-      console.error(err);
-      Swal.fire({
-        icon: "error",
-        title: "Download Failed",
-        text: err.message || "Could not generate the image. Please try again.",
-      });
-    } finally {
-      setIsGenerating(false);
-    }
-  };
+    const link = document.createElement("a");
+    const safeName = (form.fullName || "Employee").trim().replace(/\s+/g, "_");
+    link.download = `SD_Solutions_Card_${safeName}_${form.employeeId}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+
+    Swal.fire({
+      icon: "success",
+      title: "Downloaded!",
+      text: "Visiting card saved as high-resolution PNG.",
+      timer: 1800,
+      showConfirmButton: false,
+    });
+  } catch (err) {
+    console.error(err);
+    Swal.fire({
+      icon: "error",
+      title: "Download Failed",
+      text: err.message || "Could not generate the image. Please try again.",
+    });
+  } finally {
+    setIsGenerating(false);
+  }
+};
 
   return (
     <div className="p-4 sm:p-6 lg:p-10 max-w-[1400px] mx-auto">
@@ -461,26 +465,46 @@ const VisitingCardGenerator = () => {
                           fontSize: 11,
                         }}
                       >
-                        <div>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 6,
+                            marginBottom: 2,
+                          }}
+                        >
                           <FontAwesomeIcon
                             icon={faPhone}
-                            className="text-green-600"
-                          />{" "}
-                          {form.phone}
+                            style={{ color: "#67d200", width: 12 }}
+                          />
+                          <span>{form.phone}</span>
                         </div>
-                        <div>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 6,
+                            marginBottom: 2,
+                          }}
+                        >
                           <FontAwesomeIcon
                             icon={faEnvelope}
-                            className="text-green-600"
-                          />{" "}
-                          {form.email}
+                            style={{ color: "#67d200", width: 12 }}
+                          />
+                          <span>{form.email}</span>
                         </div>
-                        <div>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 6,
+                          }}
+                        >
                           <FontAwesomeIcon
                             icon={faGlobe}
-                            className="text-green-600"
-                          />{" "}
-                          {form.website}
+                            style={{ color: "#67d200", width: 12 }}
+                          />
+                          <span>{form.website}</span>
                         </div>
                       </div>
                     </div>
