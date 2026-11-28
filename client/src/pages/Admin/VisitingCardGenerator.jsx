@@ -82,74 +82,76 @@ const VisitingCardGenerator = () => {
 
   // ---------- FIXED DOWNLOAD (handles oklch) ----------
   const downloadCard = async () => {
-  if (!cardRef.current) return;
+    if (!cardRef.current) return;
 
-  setIsGenerating(true);
+    setIsGenerating(true);
 
-  try {
-    const html2canvas = (await import("html2canvas")).default;
+    try {
+      const html2canvas = (await import("html2canvas-pro")).default;
 
-    const canvas = await html2canvas(cardRef.current, {
-      scale: 3,
-      useCORS: true,
-      allowTaint: false,
-      backgroundColor: "#ffffff",
-      logging: false,
-      // Keep html2canvas from walking parent oklch styles
-      onclone: (clonedDoc, element) => {
-        // Force the card root to known-safe colors
-        element.style.setProperty("color", "#0d3c61", "important");
-        element.style.setProperty("background-color", "#ffffff", "important");
-        element.style.setProperty("border-color", "#e5e7eb", "important");
+      const canvas = await html2canvas(cardRef.current, {
+        scale: 3,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: "#ffffff",
+        logging: false,
+        // Keep html2canvas from walking parent oklch styles
+        onclone: (clonedDoc, element) => {
+          // Force the card root to known-safe colors
+          element.style.setProperty("color", "#0d3c61", "important");
+          element.style.setProperty("background-color", "#ffffff", "important");
+          element.style.setProperty("border-color", "#e5e7eb", "important");
 
-        // Force every descendant to drop oklch-based color utilities
-        element.querySelectorAll("*").forEach((node) => {
-          if (!(node instanceof HTMLElement)) return;
+          // Force every descendant to drop oklch-based color utilities
+          element.querySelectorAll("*").forEach((node) => {
+            if (!(node instanceof HTMLElement)) return;
 
-          // Strip Tailwind color classes that resolve to oklch
-          if (node.className && typeof node.className === "string") {
-            node.className = node.className
-              .split(/\s+/)
-              .filter(
-                (c) =>
-                  !/^(text|bg|border|ring|fill|stroke|from|to|via)-/.test(c),
-              )
-              .join(" ");
-          }
+            // Strip Tailwind color classes that resolve to oklch
+            if (node.className && typeof node.className === "string") {
+              node.className = node.className
+                .split(/\s+/)
+                .filter(
+                  (c) =>
+                    !/^(text|bg|border|ring|fill|stroke|from|to|via)-/.test(c),
+                )
+                .join(" ");
+            }
 
-          // Ensure FA / SVG icons keep a hex color
-          if (node.tagName === "svg" || node.closest("svg")) {
-            node.style.setProperty("color", "#67d200", "important");
-            node.style.setProperty("fill", "currentColor", "important");
-          }
-        });
-      },
-    });
+            // Ensure FA / SVG icons keep a hex color
+            if (node.tagName === "svg" || node.closest("svg")) {
+              node.style.setProperty("color", "#67d200", "important");
+              node.style.setProperty("fill", "currentColor", "important");
+            }
+          });
+        },
+      });
 
-    const link = document.createElement("a");
-    const safeName = (form.fullName || "Employee").trim().replace(/\s+/g, "_");
-    link.download = `SD_Solutions_Card_${safeName}_${form.employeeId}.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
+      const link = document.createElement("a");
+      const safeName = (form.fullName || "Employee")
+        .trim()
+        .replace(/\s+/g, "_");
+      link.download = `SD_Solutions_Card_${safeName}_${form.employeeId}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
 
-    Swal.fire({
-      icon: "success",
-      title: "Downloaded!",
-      text: "Visiting card saved as high-resolution PNG.",
-      timer: 1800,
-      showConfirmButton: false,
-    });
-  } catch (err) {
-    console.error(err);
-    Swal.fire({
-      icon: "error",
-      title: "Download Failed",
-      text: err.message || "Could not generate the image. Please try again.",
-    });
-  } finally {
-    setIsGenerating(false);
-  }
-};
+      Swal.fire({
+        icon: "success",
+        title: "Downloaded!",
+        text: "Visiting card saved as high-resolution PNG.",
+        timer: 1800,
+        showConfirmButton: false,
+      });
+    } catch (err) {
+      console.error(err);
+      Swal.fire({
+        icon: "error",
+        title: "Download Failed",
+        text: err.message || "Could not generate the image. Please try again.",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   return (
     <div className="p-4 sm:p-6 lg:p-10 max-w-[1400px] mx-auto">
